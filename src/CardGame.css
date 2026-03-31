@@ -1,0 +1,163 @@
+/* --- Core Styling (Aapka Original Colors) --- */
+.game-screen-main {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    background: #0f0f1a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    font-family: sans-serif;
+}
+
+.game-layout {
+    width: 95%; /* Mobile ke liye space */
+    max-width: 400px;
+    height: 70%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+    margin-top: 90px; /* Header ke niche space */
+}
+
+/* --- Card UI (Original Colors + Responsive Size) --- */
+.playing-card-ui {
+    width: clamp(65px, 18vw, 85px); /* Chote screen par apne aap chota hoga */
+    height: clamp(90px, 25vw, 115px);
+    background: white;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(1.4rem, 5vw, 1.8rem);
+    font-weight: bold;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+    color: #000; /* Text color black */
+    margin-top: 5px;
+}
+
+.playing-card-ui.target { 
+    background: #1a1a2a; 
+    border: 2px dashed #444; 
+    color: #fff; 
+    margin-bottom: 35px;
+}
+
+.playing-card-ui.target.revealed { 
+    background: white; 
+    border-style: solid; 
+    border-color: gold; 
+    color: inherit; 
+}
+
+/* --- Buttons & UI Elements (Original Colors) --- */
+.main-reveal-btn {
+    background: #ffa500; /* Original Orange */
+    color: black;
+    border: none;
+    padding: clamp(10px, 3vw, 12px) clamp(25px, 8vw, 35px);
+    border-radius: 5px;
+    font-weight: bold;
+    margin-top: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(255,165,0,0.3);
+}
+
+.action-btn-styled {
+    padding: 10px 25px;
+    background: #333;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    margin: 5px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.action-btn-styled.exit-red { background: #c0392b; }
+.action-btn-styled:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.bet-display {
+    background: rgba(243, 156, 18, 0.15);
+    padding: 8px 20px;
+    border-radius: 25px;
+    border: 1px solid #f39c12;
+    color: #f39c12; /* Bright Orange */
+    font-weight: 900;
+    font-size: clamp(0.9rem, 4vw, 1.1rem);
+    letter-spacing: 1px;
+    box-shadow: 0 0 15px rgba(243, 156, 18, 0.2);
+}
+
+/* --- Responsive Overlays --- */
+.shuffle-centered-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.95);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.shuffle-text { color: #f39c12; font-weight: bold; letter-spacing: 2px; }
+.big-deck-icon { font-size: clamp(3rem, 12vw, 5rem); margin-bottom: 20px; }
+
+.multiplayer-header {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 10px 0;
+    position: absolute;
+    top: 60px; /* Navbar height ke hisab se adjust karein */
+    z-index: 5;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.bottom-action-bar { 
+    margin-top: 20px; 
+    display: flex; 
+    flex-wrap: wrap; 
+    justify-content: center; 
+}
+
+.zone-label {
+    color: #666;
+    font-size: 0.85rem;
+    margin: 8px 0;
+    text-transform: uppercase;
+    text-align: center;
+    width: 100%;
+}
+
+/* Result Popup */
+.result-overlay-simple {
+    position: absolute;
+    bottom: clamp(100px, 15vh, 130px);
+    background: rgba(0,0,0,0.85);
+    padding: 20px;
+    border-radius: 15px;
+    text-align: center;
+    width: 85%;
+    max-width: 300px;
+    color: white;
+    border: 1px solid #333;
+}
+.replay-btn-styled {
+    background: #ffcc00; /* Simple Golden Yellow */
+    color: #000;
+    border: none;
+    padding: 8px 25px;
+    border-radius: 50px; /* Isse oval shape ban jayegi */
+    font-weight: bold;
+    margin-top: 10px;
+    cursor: pointer;
+}

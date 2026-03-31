@@ -1,38 +1,179 @@
-.App {
-  text-align: center;
-}
+/* --- 1. GLOBAL RESET & THEME --- */
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-}
-
-.App-header {
-  background-color: #282c34;
+html, body, #root, .App {
+  background-color: #0f0f1a !important; /* Pure Dark Theme */
+  color: white;
   min-height: 100vh;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+/* --- 2. MASTER NAVBAR (Left-Center-Right) --- */
+.navbar {
+  width: 100%;
+  height: 75px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(15px);
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  border-bottom: 2px solid #ffcc00;
+}
+
+/* Left: Hamburger */
+.hamburger { display: flex; flex-direction: column; gap: 5px; cursor: pointer; z-index: 1001; }
+.line { width: 25px; height: 3px; background: white; transition: 0.3s; }
+.line.open:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+.line.open:nth-child(2) { opacity: 0; }
+.line.open:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
+
+/* Center: User Info */
+.nav-user-info { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.user-name { font-weight: bold; font-size: 0.9rem; color: #ffcc00; text-transform: uppercase; letter-spacing: 1px; }
+.user-points { font-size: 0.75rem; color: #00ff88; font-weight: bold; }
+
+/* Right: Auth Buttons */
+.nav-right { display: flex; gap: 10px; }
+.nav-right button {
+  background: transparent; color: white; border: 1px solid rgba(255,255,255,0.3);
+  padding: 6px 15px; border-radius: 6px; font-size: 0.85rem; cursor: pointer; transition: 0.3s;
+}
+.signup-nav-btn { background: #ffcc00 !important; color: black !important; border: none !important; font-weight: bold; }
+.logout-btn { border-color: #ff4444 !important; color: #ff4444 !important; }
+
+/* --- 3. PAGE CONTAINERS (Centered Content) --- */
+.page-container {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
+  min-height: 100vh;
+  width: 100%;
+  padding: 100px 20px 40px; /* Navbar space */
+  text-align: center;
 }
 
-.App-link {
-  color: #61dafb;
+/* --- 4. HOME PAGE ELEMENTS --- */
+.title {
+  font-size: clamp(2rem, 8vw, 3rem);
+  letter-spacing: 4px;
+  background: linear-gradient(to bottom, #ffd700, #ff8c00);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 10px rgba(255, 204, 0, 0.4));
+  margin-bottom: 10px;
+}
+/* Glow Line Responsive */
+.glow-line { 
+  width: 80px; 
+  height: 3px; 
+  background: #ffcc00; 
+  margin: 0 auto 30px; 
+  box-shadow: 0 0 15px #ffcc00; 
 }
 
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
+/* Card Preview Container - Added Flex-Wrap */
+.card-preview { 
+  display: flex; 
+  justify-content: center; 
+  align-items: center;
+  gap: 20px; 
+  margin: 40px auto; 
+  flex-wrap: wrap; /* Mobile par cards niche aa jayenge agar jagah kam hogi */
+  padding: 0 10px;
+}
+
+/* Mini Card - Added Fluid Width/Height */
+.mini-card {
+  width: 85px; 
+  height: 125px;
+  background: rgba(255,255,255,0.05);
+  border: 2px solid #ffcc00; /* Border thoda thick kiya visibility ke liye */
+  border-radius: 12px;
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  font-size: 2.8rem;
+  box-shadow: 0 0 20px rgba(255,204,0,0.3);
+  transition: transform 0.3s ease;
+}
+
+/* Hover effect sirf desktop par rakha hai */
+@media (min-width: 1024px) {
+  .mini-card:hover {
+    transform: scale(1.15) rotate(5deg);
   }
-  to {
-    transform: rotate(360deg);
+}
+
+/* --- MOBILE RESPONSIVE BREAKPOINTS --- */
+
+/* Tablet & Large Phones */
+@media (max-width: 768px) {
+  .card-preview { gap: 15px; margin: 30px 0; }
+  .mini-card { 
+    width: 75px; 
+    height: 110px; 
+    font-size: 2.2rem; 
   }
+ 
+}
+
+
+/* Small Phones (iPhone SE etc.) */
+@media (max-width: 400px) {
+  .card-preview { 
+    gap: 10px; 
+  }
+  .mini-card { 
+    width: 65px; 
+    height: 95px; 
+    font-size: 1.8rem; 
+    border-width: 1.5px;
+  }
+  .glow-line { width: 60px; margin-bottom: 20px; }
+}
+
+.start-btn {
+  padding: 16px 45px; border-radius: 50px; border: none; font-weight: bold; font-size: 1rem;
+  background: linear-gradient(45deg, #ffd700, #ff8c00); color: black; cursor: pointer;
+  box-shadow: 0 8px 20px rgba(255, 140, 0, 0.3);
+}
+
+/* --- 5. FORMS (Login/Signup Glassmorphism) --- */
+.glass-card {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(20px);
+  padding: 40px 30px; border-radius: 25px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  width: 100%; max-width: 350px;
+}
+.glass-card h2 { color: #ffcc00; margin-bottom: 25px; letter-spacing: 1px; }
+.glass-card input {
+  width: 100%; padding: 14px; margin-bottom: 15px; border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05);
+  color: white; outline: none;
+}
+.reg-btn { width: 100%; padding: 14px; border-radius: 10px; border: none; background: #ffcc00; color: black; font-weight: bold; cursor: pointer; }
+.back-link { margin-top: 20px; color: #888; cursor: pointer; font-size: 0.9rem; display: block; }
+
+/* --- 6. MOBILE SIDE MENU (Drawer) --- */
+.mobile-menu {
+  position: fixed; top: 0; left: 0; width: 260px; height: 100vh;
+  background: #0a0a12; padding: 100px 25px; z-index: 999;
+  box-shadow: 10px 0 40px rgba(0,0,0,0.8);
+}
+.mobile-menu p { padding: 18px 0; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; font-size: 1.1rem; transition: 0.3s; }
+.mobile-menu p:hover { color: #ffcc00; padding-left: 10px; }
+.divider { height: 1px; background: rgba(255,255,255,0.1); margin: 20px 0; }
+.logo {
+  width: 150px;  /* Apne hisaab se badhayein */
+  height: auto;
+  object-fit: contain;
 }
