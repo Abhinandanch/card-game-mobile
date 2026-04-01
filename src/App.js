@@ -54,31 +54,17 @@ function App() {
           <Route path="/points-history" element={<PointsHistory />} />
           <Route path="/team-info" element={<TeamInfo />} />
           <Route path="/dashboard" element={user ? <Dashboard /> : <Login />} />
-          
-       
-          
-
           {/* Multiplayer Lobby Route */}
           <Route path="/multiplayer-lobby" element={user ? <MultiplayerLobby user={user} /> : <Login />} />
 
           {/* Multiplayer Battle Room Route */}
           <Route path="/multiplayer-game/:roomId" element={user ? <MultiplayerGame user={user} /> : <Login />} />
-        <Route path="/settings" element={<Settings />} />
-        {/* Purane Routes... */}
-        <Route path="/settings" element={<Settings />} />
+          <Route path="/settings" element={<Settings />} />
+          {/* Purane Routes... */}
+          <Route path="/settings" element={<Settings />} />
 
-        {/* --- FIXED SYSTEM GAME ROUTES --- */}
-          {/* 1. Bina ID wala link jo aap use karna chahte hain */}
-          <Route 
-        path="/system-game" 
-        element={user ? <SystemGame user={user} /> : <Login />} 
-          />
-
-{/* 2. ID wala link (Dono rakhna sahi hai) */}
-<Route 
-  path="/system-game/:roomId" 
-  element={user ? <SystemGame user={user} /> : <Login />} 
-/>
+          <Route path="/system-game" element={<SystemGame />} />
+          <Route path="/system-game/:roomId" element={<SystemGame />} />
 
         </Routes>
       </div>

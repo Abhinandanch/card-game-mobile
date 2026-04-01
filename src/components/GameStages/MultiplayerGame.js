@@ -28,7 +28,7 @@ const MultiplayerGame = ({ user }) => {
             if (snap.exists()) {
                 const data = snap.val();
                 setGameData(data);
-                if (data.status === "exited") navigate('/');
+                
             } else {
                 navigate('/');
             }
@@ -38,15 +38,40 @@ const MultiplayerGame = ({ user }) => {
     }, [roomId, user, navigate]);
 
     if (!gameData) return <div className="loading-screen">LOADING BATTLE...</div>;
+    if (gameData.status === "exited") {
+    return (
+        <div style={{
+            height: '100vh', width: '100vw', background: '#0f0f1a',
+            display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+            color: 'white', textAlign: 'center', padding: '20px'
+        }}>
+            <h2 style={{ color: '#e74c3c' }}>⚠️ GAME TERMINATED</h2>
+            <p style={{ fontSize: '1.2rem', margin: '20px 0' }}>
+                {gameData.exitedBy} has left the battle.
+            </p>
+            <button 
+                onClick={() => navigate('/')}
+                style={{ background: '#3498db', color: 'white', padding: '12px 30px', border: 'none', borderRadius: '8px', cursor: 'pointer' }}
+            >
+                BACK TO HOME
+            </button>
+        </div>
+    );
+}
+
 
     const isShuffler = gameData.shuffler === user.uid;
     const isSelector = !isShuffler;
 
     const handleExit = () => {
-        if(window.confirm("Do you want to exit the game?")) {
-            update(ref(db, `multiplayerSessions/${roomId}`), { status: "exited" });
-        }
-    };
+    if(window.confirm("Do you want to exit the game?")) {
+        update(ref(db, `multiplayerSessions/${roomId}`), { 
+            status: "exited",
+            exitedBy: gameData.p1.uid === user.uid ? gameData.p1.name : gameData.p2.name 
+        });
+    }
+};
+
 
     return (
         <div className="game-screen-main">
@@ -60,7 +85,29 @@ const MultiplayerGame = ({ user }) => {
             {/* --- Dynamic Screens Area --- */}
             <main className="game-content-area">
                 <AnimatePresence mode="wait">
-                    {gameData.status === "matched" || gameData.status === "shuffling" ? (
+
+{gameData.status === "exited" ? (
+            <motion.div 
+                key="exit-msg"
+                initial={{ opacity: 0, scale: 0.9 }} 
+                animate={{ opacity: 1, scale: 1 }}
+                style={{ textAlign: 'center', color: 'white', marginTop: '50px' }}
+            >
+                <div style={{ fontSize: '4rem', marginBottom: '20px' }}>🏃‍♂️</div>
+                <h2 style={{ color: '#e74c3c' }}>GAME ENDED</h2>
+                <p style={{ margin: '15px 0', fontSize: '1.2rem' }}>
+                    {gameData.exitedBy || "The other player"} has left the battle.
+                </p>
+                <button 
+                    onClick={() => navigate('/')}
+                    style={{ background: '#3498db', color: 'white', border: 'none', padding: '12px 30px', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}
+                >
+                    BACK TO HOME
+                </button>
+            </motion.div>
+        ) : 
+
+                    gameData.status === "matched" || gameData.status === "shuffling" ? (
                         <ShuffleScreen key="shuffle" gameData={gameData} roomId={roomId} isShuffler={isShuffler} />
                     ) : gameData.status === "selector_picking" ? (
                         <SelectionScreen key="selection" gameData={gameData} roomId={roomId} isSelector={isSelector} />

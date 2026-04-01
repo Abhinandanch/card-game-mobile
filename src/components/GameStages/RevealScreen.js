@@ -81,9 +81,85 @@ const RevealScreen = ({ gameData, roomId, isShuffler }) => {
                 {isShuffler && gameData.status === "playing" && !localWinner && (
                     <motion.button whileTap={{ scale: 0.9 }} className="reveal-btn-main" onClick={revealNext}>REVEAL NEXT</motion.button>
                 )}
-                <div className="player-label highlight">{gameData.shuffler === gameData.p1.uid ? gameData.p1.name : gameData.p2.name}</div>
+                <div className="player-label highlight">
+                    {gameData.shuffler === gameData.p1.uid ? gameData.p1.name : gameData.p2.name}
+                    </div>
             </div>
-            <style>{`.arena-root { height: 100vh; width: 100vw; background: #0a0a0a; display: flex; flex-direction: column; justify-content: space-between; padding: 60px 20px; color: white; overflow: hidden; position: relative; } .pot-display-ui { position: absolute; top: 25px; width: 100%; text-align: center; color: #FFD700; font-weight: bold; letter-spacing: 1px; font-size: 1.1rem; } .classic-card { width: 85px; height: 120px; background: white; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; font-weight: bold; border: 1px solid #ddd; box-shadow: 0 10px 25px rgba(0,0,0,0.5); } .target-card-main { transition: all 0.3s ease; box-shadow: 0 0 15px rgba(255, 215, 0, 0.3); } .target-label { font-size: 0.65rem; color: #FFD700; margin-bottom: 10px; text-align: center; letter-spacing: 1.5px; font-weight: bold; } .zone { display: flex; flex-direction: column; align-items: center; gap: 15px; } .player-label { font-size: 0.9rem; letter-spacing: 1.5px; opacity: 0.6; text-transform: uppercase; } .player-label.highlight { color: #4ecca3; opacity: 1; font-weight: bold; } .center-deck { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; } .reveal-btn-main { background: #4ecca3; color: black; border: none; padding: 18px 30px; border-radius: 15px; font-weight: 800; font-size: 1.1rem; cursor: pointer; box-shadow: 0 8px 20px rgba(78,204,163,0.4); text-transform: uppercase; } @media (max-height: 700px) { .classic-card { width: 75px; height: 105px; font-size: 1.8rem; } .center-deck { gap: 25px; } .arena-root { padding: 40px 20px; } }`}</style>
+<style>{`
+  .arena-root { 
+    height: 100dvh; /* dynamic viewport height use karein */
+    width: 100vw; 
+    background: #0a0a0a; 
+    display: flex; 
+    flex-direction: column; 
+    justify-content: space-around; /* space-between ki jagah around behtar hai */
+    padding: 10px 0; /* padding thodi kam karein */
+    color: white; 
+    overflow: hidden; 
+    position: relative; 
+  }
+
+  .pot-display-ui { 
+    position: relative; /* absolute ki jagah relative karein taaki space le sake */
+    margin-top: 10px;
+    width: 100%; 
+    text-align: center; 
+    color: #FFD700; 
+    font-weight: bold; 
+    font-size: 1rem; 
+  }
+
+  .classic-card { 
+    width: 70px; /* mobile ke liye size thoda chhota */
+    height: 100px; 
+    background: white; 
+    border-radius: 8px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    font-size: 1.8rem; 
+    font-weight: bold; 
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5); 
+  }
+
+  .zone { 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    gap: 8px; 
+    width: 100%;
+  }
+
+  .center-deck { 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    justify-content: center; 
+    gap: 15px; 
+  }
+
+  .reveal-btn-main { 
+    background: #4ecca3; 
+    color: black; 
+    border: none; 
+    padding: 12px 25px; /* mobile ke liye thoda chhota padding */
+    border-radius: 12px; 
+    font-weight: 800; 
+    font-size: 1rem; 
+    cursor: pointer; 
+    box-shadow: 0 5px 15px rgba(78,204,163,0.4); 
+    text-transform: uppercase;
+    margin-top: 5px;
+    z-index: 10;
+  }
+
+  /* Screen height kam hone par layout aur compact ho jaye */
+  @media (max-height: 650px) {
+    .classic-card { width: 60px; height: 85px; font-size: 1.5rem; }
+    .player-label { font-size: 0.75rem; }
+    .reveal-btn-main { padding: 10px 20px; font-size: 0.9rem; }
+  }
+`}</style>
         </div>
     );
 };

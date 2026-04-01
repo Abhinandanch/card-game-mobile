@@ -6,10 +6,21 @@ import { motion } from 'framer-motion';
 const ResultScreen = ({ gameData, roomId }) => {
     
     // --- WIN SOUND EFFECT ---
+       // --- WIN SOUND EFFECT ---
     useEffect(() => {
         const winSound = new Audio('/sounds/win.mp3');
-        winSound.play().catch(e => console.log("Win sound error:", e));
+        const playSound = () => {
+            winSound.play().catch(e => console.log("Autoplay blocked by browser. Click to enable sound."));
+        };
+        
+        playSound();
+
+        return () => {
+            winSound.pause();
+            winSound.currentTime = 0;
+        };
     }, []);
+
 
     const handlePlayAgain = async () => {
         // --- CLICK SOUND EFFECT ---

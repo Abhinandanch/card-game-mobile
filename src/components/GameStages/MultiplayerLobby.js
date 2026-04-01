@@ -10,7 +10,6 @@ const MultiplayerLobby = ({ user }) => {
     const [timer, setTimer] = useState(30);
     const [roomId, setRoomId] = useState(null);
 
-    // --- Inline Styles (Zabardasti Center karne ke liye) ---
     const styles = {
         overlay: {
             position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh',
@@ -28,29 +27,39 @@ const MultiplayerLobby = ({ user }) => {
         icon: { fontSize: '4.5rem', marginBottom: '15px' },
         title: { color: 'white', fontSize: '1.6rem', fontWeight: '800', letterSpacing: '2px', margin: '10px 0' },
         timer: { color: '#f39c12', fontSize: '3.5rem', fontWeight: '900', margin: '15px 0' },
-        btn: { 
-            background: '#e74c3c', color: 'white', border: 'none', padding: '12px 40px', 
-            borderRadius: '50px', fontSize: '1rem', fontWeight: 'bold', cursor: 'pointer', marginTop: '20px' 
+        btn: {
+            background: '#e74c3c', color: 'white', border: 'none', padding: '12px 40px',
+            borderRadius: '50px', fontSize: '1rem', fontWeight: 'bold', cursor: 'pointer', marginTop: '20px'
         }
     };
 
     useEffect(() => {
         if (!user) return;
-        
+
         const matchmaking = async () => {
+            // --- FIX: Fetch real name from database instead of Auth ---
+            const userSnapshot = await get(ref(db, `users/${user.uid}/name`));
+            const actualName = userSnapshot.val() || "Player";
+
             const waitingRoomRef = ref(db, 'waitingRoom');
             const snapshot = await get(waitingRoomRef);
 
             if (snapshot.exists()) {
                 const waitingPlayers = snapshot.val();
-                const hostId = Object.keys(waitingPlayers)[0];
-                
+                const keys = Object.keys(waitingPlayers);
+                const hostId = keys[0];
+                const hostData = waitingPlayers[hostId];
+
                 if (hostId !== user.uid) {
-                    const matchedRoomId = waitingPlayers[hostId].roomId;
+                    const matchedRoomId = hostData.roomId;
+
+                    // Matchmaking update with real names
                     await update(ref(db, `multiplayerSessions/${matchedRoomId}`), {
-                        p2: { uid: user.uid, name: user.displayName || "Player 2" },
+                        p1: { uid: hostId, name: hostData.name || "Player 1" },
+                        p2: { uid: user.uid, name: actualName }, // Using fetched name
                         status: "matched"
                     });
+
                     await remove(ref(db, `waitingRoom/${hostId}`));
                     setRoomId(matchedRoomId);
                     setStatus("matched");
@@ -60,11 +69,13 @@ const MultiplayerLobby = ({ user }) => {
 
             const newRoomId = "room_" + Date.now();
             const myWaitingRef = ref(db, `waitingRoom/${user.uid}`);
-            set(myWaitingRef, { roomId: newRoomId, name: user.displayName || "Player 1" });
+
+            // Set name in waiting room for other player to see
+            set(myWaitingRef, { roomId: newRoomId, name: actualName });
             onDisconnect(myWaitingRef).remove();
-            
+
             set(ref(db, `multiplayerSessions/${newRoomId}`), {
-                p1: { uid: user.uid, name: user.displayName || "Player 1" },
+                p1: { uid: user.uid, name: actualName },
                 shuffler: user.uid,
                 status: "waiting",
                 createdAt: Date.now()
@@ -75,7 +86,6 @@ const MultiplayerLobby = ({ user }) => {
         matchmaking();
     }, [user]);
 
-    // Listener for Host (Status update check)
     useEffect(() => {
         if (!roomId || status === "matched") return;
         const statusRef = ref(db, `multiplayerSessions/${roomId}/status`);
@@ -84,7 +94,6 @@ const MultiplayerLobby = ({ user }) => {
         });
     }, [roomId, status]);
 
-    // Timer logic
     useEffect(() => {
         const countdown = setInterval(() => {
             setTimer((prev) => {
@@ -95,7 +104,6 @@ const MultiplayerLobby = ({ user }) => {
         return () => clearInterval(countdown);
     }, [status]);
 
-    // Navigation logic
     useEffect(() => {
         if (status === "matched" && roomId) {
             const t = setTimeout(() => navigate(`/multiplayer-game/${roomId}`), 1500);
@@ -118,8 +126,8 @@ const MultiplayerLobby = ({ user }) => {
                 {status === "matched" && (
                     <motion.div key="match" style={styles.card} initial={{ scale: 0.8 }} animate={{ scale: 1 }}>
                         <div style={styles.icon}>⚔️</div>
-                        <h2 style={{...styles.title, color: '#2ecc71'}}>MATCH FOUND!</h2>
-                        <p style={{color: 'rgba(255,255,255,0.7)'}}>Starting Battle...</p>
+                        <h2 style={{ ...styles.title, color: '#2ecc71' }}>MATCH FOUND!</h2>
+                        <p style={{ color: 'rgba(255,255,255,0.7)' }}>Starting Battle...</p>
                     </motion.div>
                 )}
 
@@ -127,7 +135,13 @@ const MultiplayerLobby = ({ user }) => {
                     <motion.div key="time" style={styles.card}>
                         <div style={styles.icon}>⏳</div>
                         <h2 style={styles.title}>NO PLAYER FOUND</h2>
-                        <button style={{...styles.btn, background: '#f39c12'}} onClick={() => window.location.reload()}>RETRY</button>
+                        <button style={{ ...styles.btn, background: '#f39c12' }} onClick={() => window.location.reload()}>RETRY</button>
+                        <button
+                            style={{ ...styles.btn, background: 'transparent', border: '1px solid white', marginTop: '10px' }}
+                            onClick={() => navigate('/')}
+                        >
+                            EXIT TO HOME
+                        </button>
                     </motion.div>
                 )}
             </AnimatePresence>

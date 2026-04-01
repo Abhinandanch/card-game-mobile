@@ -4,34 +4,28 @@ import { useNavigate } from 'react-router-dom';
 import { db } from './firebase/dbConfig';
 import { ref, set } from "firebase/database";
 
-// FIXED: Yahan ({ user }) add kiya gaya hai
 const Home = ({ user }) => { 
   const navigate = useNavigate();
 
+  // --- NAYA FUNCTION: Jo pehle database mein room banayega ---
   const startSoloGame = async () => {
-        // Ab 'user' undefined nahi rahega
-        if (!user) {
-            alert("Please login first!");
-            return navigate('/login');
-        }
+    const soloRoomId = "system_room_101";
+    const gameRef = ref(db, `multiplayerSessions/${soloRoomId}`);
 
-        const roomId = "VS-SYSTEM-" + Date.now();
-        
-        try {
-            const gameRef = ref(db, `multiplayerSessions/${roomId}`);
-            await set(gameRef, {
-                status: "matched",
-                p1: { uid: user.uid, name: user.displayName || "Player" },
-                p2: { uid: "system", name: "SYSTEM AI" },
-                betAmount: 100,
-                currentIndex: 0,
-                isCardRevealed: false
-            });
-            navigate(`/system-game/${roomId}`);
-        } catch (error) {
-            console.error("Firebase Error:", error);
-        }
-    };
+    // Firebase mein game ka initial data bhej rahe hain
+    await set(gameRef, {
+        status: "matched", // Taaki RoleChoice screen turant dikhe
+        shuffler: "system",
+        selector: user?.uid || "guest_player",
+        p1: { uid: user?.uid || "guest_p1", name: user?.displayName || "Guest" },
+        p2: { uid: "system", name: "AI System" },
+        betAmount: 0,
+        createdAt: Date.now()
+    });
+
+    // Data set hone ke baad navigate karein
+    navigate(`/system-game/${soloRoomId}`);
+  };
 
    return (
     <div className="page-container">
@@ -46,27 +40,15 @@ const Home = ({ user }) => {
       </motion.header>
 
       <div className="card-preview">
-        <motion.div 
-  className="mini-card" 
-  animate={{ rotate: [-5, 5, -5] }} 
-  transition={{ repeat: Infinity, duration: 3 }}
-  style={{ backgroundColor: 'white', color: 'black' }} // Nayi lines yahan hain
-> 
-  K♠ 
-</motion.div>
-        <motion.div className="mini-card" animate={{ rotate: [-5, 5, -5] }} transition={{ repeat: Infinity, duration: 3 }}
-        style={{ backgroundColor: 'white', color: 'Red' }} >
-           A♦ </motion.div>
-        <motion.div className="mini-card" animate={{ rotate: [5, -5, 5] }} transition={{ repeat: Infinity, duration: 3 }}
-        style={{ backgroundColor: 'white', color: 'black' }} >
-           Q♣ </motion.div>
-        <motion.div className="mini-card" animate={{ rotate: [5, -5, 5] }} transition={{ repeat: Infinity, duration: 3 }}
-        style={{ backgroundColor: 'white', color: 'Red' }} >
-           J♥ </motion.div>
+        <motion.div className="mini-card" animate={{ rotate: [-5, 5, -5] }} transition={{ repeat: Infinity, duration: 3 }} style={{ backgroundColor: 'white', color: 'black' }}>K&spades;</motion.div>
+        <motion.div className="mini-card" animate={{ rotate: [-5, 5, -5] }} transition={{ repeat: Infinity, duration: 3 }} style={{ backgroundColor: 'white', color: 'Red' }}>A&diams;</motion.div>
+        <motion.div className="mini-card" animate={{ rotate: [5, -5, 5] }} transition={{ repeat: Infinity, duration: 3 }} style={{ backgroundColor: 'white', color: 'black' }}>Q&clubs;</motion.div>
+        <motion.div className="mini-card" animate={{ rotate: [5, -5, 5] }} transition={{ repeat: Infinity, duration: 3 }} style={{ backgroundColor: 'white', color: 'Red' }}>J&hearts;</motion.div>
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '15px', alignItems: 'center' }}>
         
+        {/* FIX: 'navigate' ki jagah 'startSoloGame' function use karein */}
         <motion.button 
           className="start-btn" 
           whileTap={{ scale: 0.95 }}

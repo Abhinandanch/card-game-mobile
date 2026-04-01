@@ -9,24 +9,28 @@ import ShuffleScreen from './ShuffleScreen';
 import SelectionGrid from './SelectionGrid';
 import GameArena from './GameArena';
 
-const SystemController = ({ user }) => {
+const SystemController = ({ user: propUser }) => {
     const { roomId } = useParams();
     const navigate = useNavigate();
     const [gameData, setGameData] = useState(null);
 
+    // FIX: Agar login wala user (propUser) nahi hai, toh dummy 'guest' user ban jaye
+    const user = propUser || { uid: 'guest_player', displayName: 'Guest' };
+
     useEffect(() => {
-        if (!user) return;
+        // Login check (if !user return) humne pehle hi hata diya hai
         const gameRef = ref(db, `multiplayerSessions/${roomId}`);
         const unsubscribe = onValue(gameRef, (snap) => {
-            if (snap.exists()) setGameData(snap.val());
-            else navigate('/');
+            if (snap.exists()) {
+                setGameData(snap.val());
+            } 
         });
         return () => unsubscribe();
-    }, [roomId, user, navigate]);
+    }, [roomId, navigate]);
 
     if (!gameData) return <div className="loading">LOADING GAME...</div>;
 
-    // Status ke hisab se component switch karega
+    // Status ke hisab se component switch karega (Logic bilkul same hai)
     return (
         <div className="system-game-container">
             {gameData.status === "matched" && <RoleChoice roomId={roomId} user={user} />}
